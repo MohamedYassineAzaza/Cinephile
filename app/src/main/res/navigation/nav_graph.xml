@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/searchFragment">
+
+    <fragment
+        android:id="@+id/searchFragment"
+        android:name="com.example.cinephile.ui.search.SearchFragment"
+        android:label="Search" />
+
+    <fragment
+        android:id="@+id/detailsFragment"
+        android:name="com.example.cinephile.ui.details.DetailsFragment"
+        android:label="Details">
+        <argument
+            android:name="movieId"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/watchlistFragment"
+        android:name="com.example.cinephile.ui.watchlist.WatchlistFragment"
+        android:label="Watchlist" />
+
+    <fragment
+        android:id="@+id/watchlistDetailsFragment"
+        android:name="com.example.cinephile.ui.watchlist.WatchlistDetailsFragment"
+        android:label="Watchlist Details">
+        <argument
+            android:name="watchlistId"
+            app:argType="integer" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/quizFragment"
+        android:name="com.example.cinephile.ui.quiz.QuizFragment"
+        android:label="Quiz" />
+
+    <fragment
+        android:id="@+id/recommendationFragment"
+        android:name="com.example.cinephile.ui.recommendation.RecommendationFragment"
+        android:label="Recommendations" />
+
+</navigation>
