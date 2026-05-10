@@ -7,7 +7,11 @@
     <fragment
         android:id="@+id/searchFragment"
         android:name="com.example.cinephile.ui.search.SearchFragment"
-        android:label="Search" />
+        android:label="Search">
+        <action
+            android:id="@+id/action_searchFragment_to_detailsFragment"
+            app:destination="@id/detailsFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/detailsFragment"
@@ -21,7 +25,14 @@
     <fragment
         android:id="@+id/watchlistFragment"
         android:name="com.example.cinephile.ui.watchlist.WatchlistFragment"
-        android:label="Watchlist" />
+        android:label="Watchlist">
+        <action
+            android:id="@+id/action_watchlistFragment_to_detailsFragment"
+            app:destination="@id/detailsFragment" />
+        <action
+            android:id="@+id/action_watchlistFragment_to_watchlistDetailsFragment"
+            app:destination="@id/watchlistDetailsFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/watchlistDetailsFragment"
@@ -30,6 +41,9 @@
         <argument
             android:name="watchlistId"
             app:argType="integer" />
+        <action
+            android:id="@+id/action_watchlistDetailsFragment_to_detailsFragment"
+            app:destination="@id/detailsFragment" />
     </fragment>
 
     <fragment
@@ -40,6 +54,10 @@
     <fragment
         android:id="@+id/recommendationFragment"
         android:name="com.example.cinephile.ui.recommendation.RecommendationFragment"
-        android:label="Recommendations" />
+        android:label="Recommendations">
+        <action
+            android:id="@+id/action_recommendationFragment_to_detailsFragment"
+            app:destination="@id/detailsFragment" />
+    </fragment>
 
 </navigation>
