@@ -15,6 +15,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.example.cinephile.R
 import com.example.cinephile.databinding.FragmentSearchBinding
+import com.google.android.material.chip.Chip
 import kotlinx.coroutines.launch
 
 class SearchFragment : Fragment() {
@@ -41,15 +42,15 @@ class SearchFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = MovieGridAdapter(
-            onMovieClick = { movie ->
-                val bundle = Bundle().apply { putInt("movieId", movie.id) }
+            onMovieClick = { item ->
+                val bundle = Bundle().apply { putInt("movieId", item.movie.id) }
                 findNavController().navigate(R.id.detailsFragment, bundle)
             },
-            onMovieLongClick = { movie ->
+            onMovieLongClick = { item ->
                 // TODO: Room (binôme) — ajouter à la watchlist courante
                 Toast.makeText(
                     requireContext(),
-                    "${movie.title} ajouté à la watchlist",
+                    "${item.movie.title} ajouté à la watchlist",
                     Toast.LENGTH_SHORT
                 ).show()
                 true
@@ -60,28 +61,38 @@ class SearchFragment : Fragment() {
     }
 
     private fun setupSearchBar() {
-        // Bouton "Rechercher" — déclenche la recherche
-        binding.buttonSearch.setOnClickListener {
-            performSearch()
-        }
-        // Touche "Rechercher" du clavier (loupe) — déclenche aussi la recherche
+        binding.buttonSearch.setOnClickListener { performSearch() }
         binding.searchEditText.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 performSearch()
                 true
-            } else {
-                false
-            }
+            } else false
         }
     }
 
     private fun performSearch() {
         val query = binding.searchEditText.text?.toString().orEmpty().trim()
-        if (query.isBlank()) {
-            Toast.makeText(requireContext(), "Entrez un titre à rechercher", Toast.LENGTH_SHORT).show()
+        val year = binding.yearEditText.text?.toString()?.toIntOrNull()
+        val genreId = selectedGenreId()
+
+        // Au moins un critère doit être présent (titre OU année OU genre)
+        if (query.isBlank() && year == null && genreId == null) {
+            Toast.makeText(
+                requireContext(),
+                "Entrez un titre, une année ou choisissez un genre",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
-        viewModel.search(query)
+        viewModel.search(query, year, genreId)
+    }
+
+    /** Récupère l'ID TMDb du genre sélectionné dans le ChipGroup (tag du chip), ou null. */
+    private fun selectedGenreId(): Int? {
+        val checkedId = binding.chipGroupGenres.checkedChipId
+        if (checkedId == View.NO_ID) return null
+        val chip = binding.chipGroupGenres.findViewById<Chip>(checkedId) ?: return null
+        return (chip.tag as? String)?.toIntOrNull()
     }
 
     private fun observeViewModel() {
