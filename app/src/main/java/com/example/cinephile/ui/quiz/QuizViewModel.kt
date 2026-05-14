@@ -112,11 +112,11 @@ class QuizViewModel(app: Application) : AndroidViewModel(app) {
             }
 
             // Question sur le réalisateur si le champ est rempli
-            if (movie.director.isNotBlank()) {
-                val correctDirector = movie.director
+            val correctDirector = movie.director
+            if (!correctDirector.isNullOrBlank()) {
                 val wrongDirectors = movies
-                    .filter { it.id != movie.id && it.director.isNotBlank() && it.director != correctDirector }
-                    .map { it.director }
+                    .filter { it.id != movie.id && !it.director.isNullOrBlank() && it.director != correctDirector }
+                    .mapNotNull { it.director }
                     .distinct()
                     .shuffled()
                     .take(3)
