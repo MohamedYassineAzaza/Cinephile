@@ -10,12 +10,14 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.cinephile.R
 import com.example.cinephile.data.model.Watchlist
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import kotlinx.coroutines.launch
+import androidx.core.os.bundleOf
 
 class WatchlistFragment : Fragment() {
 
@@ -32,6 +34,8 @@ class WatchlistFragment : Fragment() {
         adapter = WatchlistAdapter(
             onClick = { watchlist ->
                 viewModel.setCurrent(watchlist)
+                val bundle = bundleOf("watchlistId" to watchlist.id)
+                findNavController().navigate(R.id.watchlistDetailsFragment, bundle)
             },
             onLongClick = { watchlist ->
                 showContextMenu(watchlist)
