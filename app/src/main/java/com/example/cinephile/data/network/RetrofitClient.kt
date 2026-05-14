@@ -13,11 +13,13 @@ object RetrofitClient {
     const val BACKDROP_BASE_URL = "https://image.tmdb.org/t/p/w780"
 
     private val authInterceptor = Interceptor { chain ->
-        val url = chain.request().url.newBuilder()
+        val original = chain.request()
+        val newUrl = original.url().newBuilder()
             .addQueryParameter("api_key", BuildConfig.TMDB_API_KEY)
             .addQueryParameter("language", "fr-FR")
             .build()
-        chain.proceed(chain.request().newBuilder().url(url).build())
+        val newRequest = original.newBuilder().url(newUrl).build()
+        chain.proceed(newRequest)
     }
 
     private val client = OkHttpClient.Builder()

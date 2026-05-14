@@ -12,6 +12,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.example.cinephile.R
 import com.example.cinephile.databinding.FragmentRecommendationBinding
 import com.example.cinephile.ui.search.MovieGridAdapter
 import kotlinx.coroutines.launch
@@ -41,9 +42,8 @@ class RecommendationFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = MovieGridAdapter(
             onMovieClick = { movie ->
-                val action = RecommendationFragmentDirections
-                    .actionRecommendationFragmentToDetailsFragment(movie.id)
-                findNavController().navigate(action)
+                val bundle = Bundle().apply { putInt("movieId", movie.id) }
+                findNavController().navigate(R.id.detailsFragment, bundle)
             },
             onMovieLongClick = { movie ->
                 // TODO: Room (binôme) — ajouter à la watchlist courante

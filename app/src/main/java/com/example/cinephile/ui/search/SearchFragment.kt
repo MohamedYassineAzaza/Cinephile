@@ -15,6 +15,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import com.example.cinephile.R
 import com.example.cinephile.databinding.FragmentSearchBinding
 import kotlinx.coroutines.launch
 
@@ -48,9 +49,8 @@ class SearchFragment : Fragment() {
     private fun setupRecyclerView() {
         adapter = MovieGridAdapter(
             onMovieClick = { movie ->
-                val action = SearchFragmentDirections
-                    .actionSearchFragmentToDetailsFragment(movie.id)
-                findNavController().navigate(action)
+                val bundle = Bundle().apply { putInt("movieId", movie.id) }
+                findNavController().navigate(R.id.detailsFragment, bundle)
             },
             onMovieLongClick = { movie ->
                 // TODO: Room (binôme) — ajouter à la watchlist courante
