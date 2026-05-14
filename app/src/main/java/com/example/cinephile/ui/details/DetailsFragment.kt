@@ -40,17 +40,15 @@ class DetailsFragment : Fragment() {
     private fun setupButtons() {
         binding.ratingBar.setOnRatingBarChangeListener { _, rating, fromUser ->
             if (fromUser) {
-                // TODO: Room (binôme) — UserRatingDao.insert(movieId, rating)
-                Toast.makeText(requireContext(), "Note : $rating / 5", Toast.LENGTH_SHORT).show()
+                viewModel.saveRating(rating)
+                Toast.makeText(requireContext(), "Note enregistrée : $rating / 5", Toast.LENGTH_SHORT).show()
             }
         }
         binding.buttonFavorite.setOnClickListener {
-            // TODO: Room (binôme) — toggle favori via UserRatingDao
-            Toast.makeText(requireContext(), "Favori (disponible bientôt)", Toast.LENGTH_SHORT).show()
+            viewModel.toggleFavorite()
         }
         binding.buttonWatchlist.setOnClickListener {
-            // TODO: Room (binôme) — WatchlistDao.addMovie(movieId)
-            Toast.makeText(requireContext(), "Watchlist (disponible bientôt)", Toast.LENGTH_SHORT).show()
+            viewModel.toggleWatchlist()
         }
     }
 
@@ -103,6 +101,21 @@ class DetailsFragment : Fragment() {
                         error?.let {
                             Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
                         }
+                    }
+                }
+                // Met à jour la RatingBar et le bouton favori avec l'état Room
+                launch {
+                    viewModel.userRating.collect { rating ->
+                        binding.ratingBar.rating = rating?.rating ?: 0f
+                        binding.buttonFavorite.text =
+                            if (rating?.isFavorite == true) "♥ Favori" else "♡ Favori"
+                    }
+                }
+                // Met à jour le bouton watchlist
+                launch {
+                    viewModel.inCurrentWatchlist.collect { inList ->
+                        binding.buttonWatchlist.text =
+                            if (inList) "✓ Watchlist" else "+ Watchlist"
                     }
                 }
             }
