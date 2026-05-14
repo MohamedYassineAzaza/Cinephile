@@ -20,6 +20,9 @@ interface WatchlistDao {
     @Query("SELECT * FROM watchlists")
     fun getAll(): Flow<List<Watchlist>>
 
+    @Query("SELECT * FROM watchlists")
+    suspend fun getAllOnce(): List<Watchlist>
+
     @Query("SELECT * FROM watchlists WHERE isCurrent = 1 LIMIT 1")
     fun getCurrent(): Flow<Watchlist?>
 

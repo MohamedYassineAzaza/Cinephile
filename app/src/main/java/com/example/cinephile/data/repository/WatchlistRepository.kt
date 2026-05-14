@@ -17,6 +17,13 @@ class WatchlistRepository(private val watchlistDao: WatchlistDao) {
         watchlistDao.insertWatchlist(Watchlist(name = name))
     }
 
+    suspend fun initDefaultWatchlist() {
+        val all = watchlistDao.getAllOnce()
+        if (all.isEmpty()) {
+            watchlistDao.insertWatchlist(Watchlist(name = "Watchlist 1", isCurrent = true))
+        }
+    }
+
     suspend fun rename(watchlist: Watchlist, newName: String) {
         watchlistDao.updateWatchlist(watchlist.copy(name = newName))
     }
