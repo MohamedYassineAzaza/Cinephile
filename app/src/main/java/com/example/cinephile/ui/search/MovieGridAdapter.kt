@@ -8,14 +8,14 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.example.cinephile.data.model.Movie
+import com.example.cinephile.data.model.MovieUi
 import com.example.cinephile.data.network.RetrofitClient
 import com.example.cinephile.databinding.ItemMovieBinding
 
 class MovieGridAdapter(
-    private val onMovieClick: (Movie) -> Unit,
-    private val onMovieLongClick: (Movie) -> Boolean
-) : ListAdapter<Movie, MovieGridAdapter.ViewHolder>(DiffCallback()) {
+    private val onMovieClick: (MovieUi) -> Unit,
+    private val onMovieLongClick: (MovieUi) -> Boolean
+) : ListAdapter<MovieUi, MovieGridAdapter.ViewHolder>(DiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemMovieBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -29,9 +29,11 @@ class MovieGridAdapter(
     inner class ViewHolder(private val binding: ItemMovieBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(movie: Movie) {
+        fun bind(item: MovieUi) {
+            val movie = item.movie
             binding.textTitle.text = movie.title
             binding.textYear.text = movie.releaseDate.take(4).ifBlank { "—" }
+            binding.textDirector.text = item.director?.let { "🎬 $it" } ?: ""
             binding.textRating.text = "★ ${"%.1f".format(movie.voteAverage)}"
 
             Glide.with(binding.imagePoster)
@@ -40,13 +42,14 @@ class MovieGridAdapter(
                 .centerCrop()
                 .into(binding.imagePoster)
 
-            binding.root.setOnClickListener { onMovieClick(movie) }
-            binding.root.setOnLongClickListener { onMovieLongClick(movie) }
+            binding.root.setOnClickListener { onMovieClick(item) }
+            binding.root.setOnLongClickListener { onMovieLongClick(item) }
         }
     }
 
-    class DiffCallback : DiffUtil.ItemCallback<Movie>() {
-        override fun areItemsTheSame(oldItem: Movie, newItem: Movie) = oldItem.id == newItem.id
-        override fun areContentsTheSame(oldItem: Movie, newItem: Movie) = oldItem == newItem
+    class DiffCallback : DiffUtil.ItemCallback<MovieUi>() {
+        override fun areItemsTheSame(oldItem: MovieUi, newItem: MovieUi) =
+            oldItem.movie.id == newItem.movie.id
+        override fun areContentsTheSame(oldItem: MovieUi, newItem: MovieUi) = oldItem == newItem
     }
 }
