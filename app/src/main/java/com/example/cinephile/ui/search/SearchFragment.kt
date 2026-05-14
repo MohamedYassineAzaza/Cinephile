@@ -1,13 +1,11 @@
 package com.example.cinephile.ui.search
 
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.Toast
-import androidx.core.widget.addTextChangedListener
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -26,11 +24,6 @@ class SearchFragment : Fragment() {
 
     private val viewModel: SearchViewModel by viewModels()
     private lateinit var adapter: MovieGridAdapter
-
-    private val searchHandler = Handler(Looper.getMainLooper())
-    private val searchRunnable = Runnable {
-        viewModel.search(binding.searchEditText.text?.toString() ?: "")
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -67,10 +60,28 @@ class SearchFragment : Fragment() {
     }
 
     private fun setupSearchBar() {
-        binding.searchEditText.addTextChangedListener {
-            searchHandler.removeCallbacks(searchRunnable)
-            searchHandler.postDelayed(searchRunnable, 500)
+        // Bouton "Rechercher" — déclenche la recherche
+        binding.buttonSearch.setOnClickListener {
+            performSearch()
         }
+        // Touche "Rechercher" du clavier (loupe) — déclenche aussi la recherche
+        binding.searchEditText.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                performSearch()
+                true
+            } else {
+                false
+            }
+        }
+    }
+
+    private fun performSearch() {
+        val query = binding.searchEditText.text?.toString().orEmpty().trim()
+        if (query.isBlank()) {
+            Toast.makeText(requireContext(), "Entrez un titre à rechercher", Toast.LENGTH_SHORT).show()
+            return
+        }
+        viewModel.search(query)
     }
 
     private fun observeViewModel() {
@@ -101,7 +112,6 @@ class SearchFragment : Fragment() {
     }
 
     override fun onDestroyView() {
-        searchHandler.removeCallbacks(searchRunnable)
         super.onDestroyView()
         _binding = null
     }
