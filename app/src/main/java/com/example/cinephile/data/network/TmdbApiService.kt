@@ -12,6 +12,7 @@ interface TmdbApiService {
     @GET("search/movie")
     suspend fun searchMovies(
         @Query("query") query: String,
+        @Query("primary_release_year") year: Int? = null,
         @Query("page") page: Int = 1
     ): MovieResponse
 
@@ -28,6 +29,7 @@ interface TmdbApiService {
     @GET("discover/movie")
     suspend fun discoverMovies(
         @Query("with_genres") withGenres: String? = null,
+        @Query("primary_release_year") year: Int? = null,
         @Query("sort_by") sortBy: String = "popularity.desc",
         @Query("page") page: Int = 1
     ): MovieResponse

@@ -9,8 +9,8 @@ class MovieRepository {
 
     private val api = RetrofitClient.tmdbApi
 
-    suspend fun searchMovies(query: String): Result<List<Movie>> = runCatching {
-        api.searchMovies(query).results
+    suspend fun searchMovies(query: String, year: Int? = null): Result<List<Movie>> = runCatching {
+        api.searchMovies(query, year).results
     }
 
     suspend fun getMovieDetails(id: Int): Result<MovieDetails> = runCatching {
@@ -21,8 +21,11 @@ class MovieRepository {
         api.getMovieCredits(id)
     }
 
-    suspend fun discoverMovies(genreIds: List<Int> = emptyList()): Result<List<Movie>> = runCatching {
+    suspend fun discoverMovies(
+        genreIds: List<Int> = emptyList(),
+        year: Int? = null
+    ): Result<List<Movie>> = runCatching {
         val genres = genreIds.takeIf { it.isNotEmpty() }?.joinToString(",")
-        api.discoverMovies(withGenres = genres).results
+        api.discoverMovies(withGenres = genres, year = year).results
     }
 }
