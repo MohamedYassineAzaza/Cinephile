@@ -41,15 +41,15 @@ class RecommendationFragment : Fragment() {
 
     private fun setupRecyclerView() {
         adapter = MovieGridAdapter(
-            onMovieClick = { movie ->
-                val bundle = Bundle().apply { putInt("movieId", movie.id) }
+            onMovieClick = { item ->
+                val bundle = Bundle().apply { putInt("movieId", item.movie.id) }
                 findNavController().navigate(R.id.detailsFragment, bundle)
             },
-            onMovieLongClick = { movie ->
+            onMovieLongClick = { item ->
                 // TODO: Room (binôme) — ajouter à la watchlist courante
                 Toast.makeText(
                     requireContext(),
-                    "${movie.title} ajouté à la watchlist",
+                    "${item.movie.title} ajouté à la watchlist",
                     Toast.LENGTH_SHORT
                 ).show()
                 true

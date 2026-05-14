@@ -3,6 +3,7 @@ package com.example.cinephile.ui.recommendation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.cinephile.data.model.Movie
+import com.example.cinephile.data.model.MovieUi
 import com.example.cinephile.data.repository.MovieRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,8 +33,8 @@ class RecommendationViewModel : ViewModel() {
 
     private val repository = MovieRepository()
 
-    private val _recommendations = MutableStateFlow<List<Movie>>(emptyList())
-    val recommendations: StateFlow<List<Movie>> = _recommendations.asStateFlow()
+    private val _recommendations = MutableStateFlow<List<MovieUi>>(emptyList())
+    val recommendations: StateFlow<List<MovieUi>> = _recommendations.asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -60,7 +61,7 @@ class RecommendationViewModel : ViewModel() {
                         .map { it to computeScore(it, favoriteGenres) }
                         .sortedByDescending { (_, score) -> score }
                         .take(20)
-                        .map { (movie, _) -> movie }
+                        .map { (movie, _) -> MovieUi(movie, director = null) }
                     _recommendations.value = ranked
                 }
                 .onFailure { _error.value = "Erreur : ${it.message}" }
