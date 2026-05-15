@@ -111,8 +111,9 @@ Pipeline en 4 étapes :
 
 ## 4. Git history
 
-![Historique des commits (1/2)](./screenshots/git_log_1.png)
-![Historique des commits (2/2)](./screenshots/git_log_2.png)
+![Historique des commits (1/3)](./screenshots/git_log_1.png)
+![Historique des commits (2/3)](./screenshots/git_log_2.png)
+![Historique des commits (3/3)](./screenshots/git_log_3.png)
 
 ### Commits significatifs
 
