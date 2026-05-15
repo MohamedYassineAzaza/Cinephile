@@ -185,7 +185,7 @@ cd cinephile
 
 Créer un fichier `local.properties` à la racine avec :
 ```properties
-tmdb_api_key=eebc2b301d1083d3171af932b9e709f4
+tmdb_api_key=VOTRE_CLE_TMDB
 
 ```
 
