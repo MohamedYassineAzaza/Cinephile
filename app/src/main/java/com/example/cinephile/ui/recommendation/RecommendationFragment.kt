@@ -46,12 +46,7 @@ class RecommendationFragment : Fragment() {
                 findNavController().navigate(R.id.detailsFragment, bundle)
             },
             onMovieLongClick = { item ->
-                // TODO: Room (binôme) — ajouter à la watchlist courante
-                Toast.makeText(
-                    requireContext(),
-                    "${item.movie.title} ajouté à la watchlist",
-                    Toast.LENGTH_SHORT
-                ).show()
+                viewModel.addToCurrentWatchlist(item)
                 true
             }
         )
@@ -81,6 +76,14 @@ class RecommendationFragment : Fragment() {
                     viewModel.error.collect { error ->
                         error?.let {
                             Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+                launch {
+                    viewModel.toast.collect { msg ->
+                        msg?.let {
+                            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                            viewModel.clearToast()
                         }
                     }
                 }

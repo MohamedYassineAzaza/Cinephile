@@ -47,12 +47,7 @@ class SearchFragment : Fragment() {
                 findNavController().navigate(R.id.detailsFragment, bundle)
             },
             onMovieLongClick = { item ->
-                // TODO: Room (binôme) — ajouter à la watchlist courante
-                Toast.makeText(
-                    requireContext(),
-                    "${item.movie.title} ajouté à la watchlist",
-                    Toast.LENGTH_SHORT
-                ).show()
+                viewModel.addToCurrentWatchlist(item)
                 true
             }
         )
@@ -75,7 +70,6 @@ class SearchFragment : Fragment() {
         val year = binding.yearEditText.text?.toString()?.toIntOrNull()
         val genreId = selectedGenreId()
 
-        // Au moins un critère doit être présent (titre OU année OU genre)
         if (query.isBlank() && year == null && genreId == null) {
             Toast.makeText(
                 requireContext(),
@@ -87,7 +81,6 @@ class SearchFragment : Fragment() {
         viewModel.search(query, year, genreId)
     }
 
-    /** Récupère l'ID TMDb du genre sélectionné dans le ChipGroup (tag du chip), ou null. */
     private fun selectedGenreId(): Int? {
         val checkedId = binding.chipGroupGenres.checkedChipId
         if (checkedId == View.NO_ID) return null
@@ -115,6 +108,14 @@ class SearchFragment : Fragment() {
                     viewModel.error.collect { error ->
                         error?.let {
                             Toast.makeText(requireContext(), it, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+                launch {
+                    viewModel.toast.collect { msg ->
+                        msg?.let {
+                            Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                            viewModel.clearToast()
                         }
                     }
                 }

@@ -1,21 +1,29 @@
 package com.example.cinephile.ui.search
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.cinephile.data.AppDatabase
 import com.example.cinephile.data.model.Movie
 import com.example.cinephile.data.model.MovieUi
 import com.example.cinephile.data.repository.MovieRepository
+import com.example.cinephile.data.repository.WatchlistRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
-class SearchViewModel : ViewModel() {
+class SearchViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repository = MovieRepository()
+    private val db = AppDatabase.getInstance(app)
+    private val movieDao = db.movieDao()
+    private val watchlistDao = db.watchlistDao()
+    private val watchlistRepo = WatchlistRepository(watchlistDao)
 
     private val _searchResults = MutableStateFlow<List<MovieUi>>(emptyList())
     val searchResults: StateFlow<List<MovieUi>> = _searchResults.asStateFlow()
@@ -25,6 +33,9 @@ class SearchViewModel : ViewModel() {
 
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error.asStateFlow()
+
+    private val _toast = MutableStateFlow<String?>(null)
+    val toast: StateFlow<String?> = _toast.asStateFlow()
 
     /**
      * Recherche un film avec filtres optionnels.
@@ -50,10 +61,8 @@ class SearchViewModel : ViewModel() {
 
             result
                 .onSuccess { movies ->
-                    // Affichage immédiat sans directeur (UX rapide)
                     _searchResults.value = movies.map { MovieUi(it, director = null) }
 
-                    // Récupération des directeurs en parallèle
                     val enriched = coroutineScope {
                         movies.map { movie ->
                             async {
@@ -73,4 +82,30 @@ class SearchViewModel : ViewModel() {
             _isLoading.value = false
         }
     }
+
+    /** Ajoute le film à la watchlist courante (long click). */
+    fun addToCurrentWatchlist(item: MovieUi) = viewModelScope.launch {
+        val current = watchlistDao.getCurrent().first()
+        if (current == null) {
+            _toast.value = "Aucune watchlist courante"
+            return@launch
+        }
+        // Insère le film dans la table movies (nécessaire pour la jointure)
+        movieDao.insert(
+            Movie(
+                id = item.movie.id,
+                title = item.movie.title,
+                overview = item.movie.overview,
+                posterPath = item.movie.posterPath,
+                backdropPath = item.movie.backdropPath,
+                releaseDate = item.movie.releaseDate,
+                voteAverage = item.movie.voteAverage,
+                director = item.director
+            )
+        )
+        watchlistRepo.addMovie(current.id, item.movie.id)
+        _toast.value = "\"${item.movie.title}\" ajouté à ${current.name}"
+    }
+
+    fun clearToast() { _toast.value = null }
 }
