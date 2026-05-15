@@ -24,6 +24,7 @@ abstract class AppDatabase : RoomDatabase() {
         fun getInstance(context: Context): AppDatabase {
             return instance ?: synchronized(this) {
                 Room.databaseBuilder(context, AppDatabase::class.java, "cinephile.db")
+                    .fallbackToDestructiveMigration()
                     .build()
                     .also { instance = it }
             }
