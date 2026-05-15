@@ -74,7 +74,7 @@ Pipeline en 4 étapes :
 
 ### Diagramme
 
-![Architecture](./screenshots/diagramme.png)
+![Architecture](./screenshots/Diagramme.png)
 
 
 
