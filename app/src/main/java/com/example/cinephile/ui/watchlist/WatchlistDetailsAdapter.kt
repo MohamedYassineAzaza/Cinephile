@@ -1,11 +1,14 @@
 package com.example.cinephile.ui.watchlist
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.cinephile.data.model.Movie
+import com.example.cinephile.data.network.RetrofitClient
+import com.example.cinephile.databinding.ItemWatchlistMovieBinding
 
 class WatchlistDetailsAdapter(
     private val onClick: (Movie) -> Unit,
@@ -20,30 +23,34 @@ class WatchlistDetailsAdapter(
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(android.R.layout.simple_list_item_2, parent, false)
-        return ViewHolder(view)
+        val binding = ItemWatchlistMovieBinding.inflate(
+            LayoutInflater.from(parent.context), parent, false
+        )
+        return ViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val movie = movies[position]
-        holder.bind(movie)
-        holder.itemView.setOnClickListener { onClick(movie) }
-        holder.itemView.setOnLongClickListener {
-            onDelete(movie)
-            true
-        }
+        holder.bind(movies[position])
     }
 
     override fun getItemCount() = movies.size
 
-    class ViewHolder(view: View) : RecyclerView.ViewHolder(view) {
-        private val title = view.findViewById<TextView>(android.R.id.text1)
-        private val date = view.findViewById<TextView>(android.R.id.text2)
+    inner class ViewHolder(private val binding: ItemWatchlistMovieBinding) :
+        RecyclerView.ViewHolder(binding.root) {
 
         fun bind(movie: Movie) {
-            title.text = movie.title
-            date.text = movie.releaseDate
+            binding.textTitle.text = movie.title
+            binding.textYear.text = movie.releaseDate.take(4).ifBlank { "—" }
+            binding.textDirector.text = movie.director?.let { "🎬 $it" } ?: ""
+
+            Glide.with(binding.imagePoster)
+                .load(movie.posterPath?.let { RetrofitClient.IMAGE_BASE_URL + it })
+                .placeholder(ColorDrawable(Color.parseColor("#2A2A2A")))
+                .centerCrop()
+                .into(binding.imagePoster)
+
+            binding.root.setOnClickListener { onClick(movie) }
+            binding.buttonDelete.setOnClickListener { onDelete(movie) }
         }
     }
 }
