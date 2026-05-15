@@ -42,11 +42,19 @@ class WatchlistDetailsFragment : Fragment() {
             adapter = this@WatchlistDetailsFragment.adapter
         }
 
+        val nameView = view.findViewById<TextView>(R.id.textWatchlistName)
+        val emptyView = view.findViewById<TextView>(R.id.textEmpty)
+
+        lifecycleScope.launch {
+            viewModel.watchlist.collect { wl ->
+                nameView.text = wl?.name ?: ""
+            }
+        }
+
         lifecycleScope.launch {
             viewModel.movies.collect { list ->
                 adapter.submitList(list)
-                view.findViewById<TextView>(R.id.textEmpty).visibility =
-                    if (list.isEmpty()) View.VISIBLE else View.GONE
+                emptyView.visibility = if (list.isEmpty()) View.VISIBLE else View.GONE
             }
         }
     }
