@@ -74,32 +74,9 @@ Pipeline en 4 étapes :
 
 ### Diagramme
 
-```
-┌──────────────┐
-│ MainActivity │ (BottomNavigationView + NavHostFragment)
-└──────┬───────┘
-       │
-       ├── SearchFragment ─── SearchViewModel ────┐
-       ├── DetailsFragment ── DetailsViewModel ───┤
-       ├── WatchlistFragment ─ WatchlistViewModel ┤
-       ├── WatchlistDetailsFragment ──────────────┤
-       ├── QuizFragment ─── QuizViewModel ────────┤
-       └── RecommendationFragment ── RecommendationViewModel
-                                                  │
-                                                  ▼
-                                         ┌────────────────┐
-                                         │  Repositories  │
-                                         │ Movie / Watchlist / Quiz / UserPreferences
-                                         └────────┬───────┘
-                                          ┌───────┴────────┐
-                                          ▼                ▼
-                                   ┌──────────────┐  ┌──────────────┐
-                                   │ Retrofit/Gson│  │   Room DB    │
-                                   │   (TMDb)     │  │  cinephile.db│
-                                   └──────────────┘  └──────────────┘
-```
+![Architecture](./screenshots/diagramme.png)
 
-📸 [TODO: diagramme draw.io exporté en PNG, à insérer ici]
+
 
 ### Choix techniques
 
@@ -177,9 +154,18 @@ Ce qui m'a le plus surpris, c'est **la simplicité des coroutines Kotlin pour le
 
 **Contribution estimée : 50 %**
 
-### [Nom du binôme]
 
-[TODO — paragraphe écrit par le binôme : contributions à `WatchlistFragment`, `WatchlistViewModel`, `QuizFragment`, `QuizViewModel`, `AppDatabase`, DAOs, etc. + sa fierté / difficulté / surprise / %]
+### Mohamed Yassine Azaza
+
+J'ai été responsable de toute la couche de données de l'application ainsi que de trois écrans principaux. J'ai conçu et implémenté les entités Room (`Movie`, `Watchlist`, `WatchlistMovie`, `Quiz`, `UserRating`), les DAOs associés (`WatchlistDao`, `MovieDao`, `QuizDao`, `UserRatingDao`) et la classe `AppDatabase`. J'ai ensuite développé les écrans Watchlist (`WatchlistFragment`, `WatchlistViewModel`, `WatchlistAdapter`) et WatchlistDetails (`WatchlistDetailsFragment`, `WatchlistDetailsViewModel`, `WatchlistDetailsAdapter`), permettant la gestion complète des listes de films. Enfin, j'ai implémenté l'écran Quiz (`QuizFragment`, `QuizViewModel`, `QuizAdapter`) avec un algorithme de génération automatique de questions basé sur les films présents dans une watchlist.
+
+La partie dont je suis le plus fier est l'algorithme de génération de questions du quiz, qui analyse les films de la watchlist et génère deux types de questions avec des faux choix cohérents calculés automatiquement.
+
+La principale difficulté a été la modélisation de la relation many-to-many entre films et watchlists dans Room. Un film peut appartenir à plusieurs watchlists, et une watchlist contient plusieurs films. Il a fallu créer une table intermédiaire `WatchlistMovie` avec une clé primaire composite, puis écrire une requête SQL avec `INNER JOIN` dans le DAO pour récupérer les films d'une watchlist spécifique.
+
+Ce qui m'a le plus surpris est la puissance de `StateFlow` combiné aux coroutines : l'UI se met à jour automatiquement dès que la base de données change, sans callback manuel.
+
+**Contribution estimée : 50%**
 
 ---
 
