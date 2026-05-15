@@ -148,7 +148,7 @@ J'ai pris en charge toute la couche réseau (`TmdbApiService`, `RetrofitClient`,
 
 La feature dont je suis le plus fier est **l'algorithme de recommandation custom** dans `RecommendationViewModel`. Le sujet exigeait un algorithme original (pas le système TMDb), j'ai conçu un scoring pondéré combinant note TMDb, correspondance avec les genres favoris, bonus d'excellence et malus d'ancienneté. La documentation en commentaire d'en-tête permet d'expliquer chaque étape clairement.
 
-Ma plus grosse difficulté a été le **merge des deux branches**. Mon binôme avait remplacé `Movie.kt` par une entité Room pure, ce qui cassait toute ma couche Retrofit. J'ai dû concevoir un modèle hybride (Room + Gson + `@Ignore`) pour préserver les deux usages sans modifier son code.
+Ma plus grosse difficulté a été **l'intégration entre la couche réseau et la couche persistance** au moment du merge. La classe `Movie` devait servir à la fois de modèle pour Gson (désérialisation TMDb avec `@SerializedName`) et d'entité Room pour la persistance locale, alors qu'au départ chacun de nous l'avait pensée pour son propre usage. J'ai conçu un modèle hybride combinant `@Entity` + `@SerializedName` + `@Ignore` sur les champs runtime, pour qu'on n'ait à modifier le code ni de l'un ni de l'autre.
 
 Ce qui m'a le plus surpris, c'est **la simplicité des coroutines Kotlin pour le parallélisme** : `coroutineScope { ... async { } .awaitAll() }` permet de fetcher 20 endpoints en parallèle en 3 lignes, là où en Java il aurait fallu des `ExecutorService` ou des callbacks chainés.
 
