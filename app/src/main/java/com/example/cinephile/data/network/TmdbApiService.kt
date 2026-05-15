@@ -31,6 +31,7 @@ interface TmdbApiService {
         @Query("with_genres") withGenres: String? = null,
         @Query("primary_release_year") year: Int? = null,
         @Query("sort_by") sortBy: String = "popularity.desc",
+        @Query("vote_count.gte") voteCountGte: Int? = null,
         @Query("page") page: Int = 1
     ): MovieResponse
 }

@@ -1,7 +1,30 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.Cinephile" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+    <!-- Override values-night : on garde EXACTEMENT le même theme dark
+         pour éviter tout switch automatique du système. -->
+    <style name="Base.Theme.Cinephile" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/netflix_red</item>
+        <item name="colorOnPrimary">@color/netflix_text_primary</item>
+        <item name="colorPrimaryContainer">@color/netflix_red_dark</item>
+        <item name="colorOnPrimaryContainer">@color/netflix_text_primary</item>
+
+        <item name="colorSecondary">@color/netflix_gold</item>
+        <item name="colorOnSecondary">@color/netflix_black</item>
+        <item name="colorSecondaryContainer">@color/netflix_card_elevated</item>
+        <item name="colorOnSecondaryContainer">@color/netflix_gold</item>
+
+        <item name="android:colorBackground">@color/netflix_black</item>
+        <item name="colorSurface">@color/netflix_dark</item>
+        <item name="colorOnSurface">@color/netflix_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/netflix_text_secondary</item>
+        <item name="colorSurfaceVariant">@color/netflix_card</item>
+        <item name="colorSurfaceContainer">@color/netflix_card</item>
+        <item name="colorSurfaceContainerHigh">@color/netflix_card_elevated</item>
+        <item name="colorSurfaceContainerHighest">@color/netflix_card_elevated</item>
+        <item name="colorSurfaceContainerLow">@color/netflix_dark</item>
+
+        <item name="android:statusBarColor">@color/netflix_black</item>
+        <item name="android:navigationBarColor">@color/netflix_black</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

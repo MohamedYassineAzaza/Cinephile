@@ -8,6 +8,9 @@ import com.example.cinephile.data.model.Movie
 import com.example.cinephile.data.model.MovieUi
 import com.example.cinephile.data.repository.MovieRepository
 import com.example.cinephile.data.repository.WatchlistRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,21 +20,21 @@ import kotlinx.coroutines.launch
 /**
  * Algorithme de recommandation **custom** (pas le système /recommendations/ de TMDb).
  *
- * Étape 1 — Récupération : appel à /discover/movie filtré par les genres favoris de
- *           l'utilisateur (issus des films marqués favoris en Room).
- *           Si aucune préférence connue, on récupère les films populaires globaux.
+ * Stratégie de récupération :
+ *   - Si l'utilisateur a des **favoris** : on déduit ses genres préférés depuis les
+ *     détails TMDb de ses favoris (max 3) et on appelle /discover/movie filtré.
+ *   - Sinon (premier lancement) : on récupère un *starter pack* de films acclamés
+ *     par la critique (note ≥ moyenne, vote_count ≥ 2000) via /discover sortBy=vote_average.desc.
  *
- * Étape 2 — Scoring pondéré pour chaque film :
+ * Scoring pondéré pour chaque film :
  *
- *           score = voteAverage × 2.0
- *                 + (nbGenresCorrespondants × 1.5)
- *                 + bonus 1.0  si voteAverage ≥ 7.5
- *                 − malus 0.1  par année avant 2010 (préférence films récents)
+ *   score = voteAverage × 2.0
+ *         + (nbGenresCorrespondants × 1.5)
+ *         + bonus 1.0  si voteAverage ≥ 7.5
+ *         − malus 0.1  par année avant 2010 (préférence films récents)
  *
- * Étape 3 — Filtrage : on exclut les films déjà notés/favoris/en watchlist
- *           pour ne pas les re-suggérer.
- *
- * Étape 4 — Tri descendant sur le score, on garde le top 20.
+ * Filtrage : on exclut les films déjà notés/favoris/en watchlist.
+ * Tri : descendant sur le score, on garde le top 20.
  */
 class RecommendationViewModel(app: Application) : AndroidViewModel(app) {
 
@@ -54,16 +57,20 @@ class RecommendationViewModel(app: Application) : AndroidViewModel(app) {
     private val _toast = MutableStateFlow<String?>(null)
     val toast: StateFlow<String?> = _toast.asStateFlow()
 
+    private val _hasFavorites = MutableStateFlow(false)
+    val hasFavorites: StateFlow<Boolean> = _hasFavorites.asStateFlow()
+
     fun loadRecommendations() {
         viewModelScope.launch {
             _isLoading.value = true
             _error.value = null
 
-            // Récupère les favoris depuis Room
+            // 1) Récupération des favoris
             val favorites = userRatingDao.getFavorites().first()
             val favoriteIds = favorites.map { it.movieId }
+            _hasFavorites.value = favoriteIds.isNotEmpty()
 
-            // Déduit les genres préférés en interrogeant les détails des favoris (max 3)
+            // 2) Déduction des genres préférés via TMDb (max 3 favoris)
             val favoriteGenres = mutableSetOf<Int>()
             favoriteIds.take(3).forEach { id ->
                 repository.getMovieDetails(id).getOrNull()?.genres?.forEach {
@@ -71,7 +78,7 @@ class RecommendationViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
 
-            // Films "déjà vus" = favoris + tous les films de toutes les watchlists
+            // 3) Films "déjà vus" (exclusions)
             val seenIds = mutableSetOf<Int>().apply {
                 addAll(favoriteIds)
                 watchlistDao.getAll().first().forEach { wl ->
@@ -79,7 +86,15 @@ class RecommendationViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
 
-            repository.discoverMovies(genreIds = favoriteGenres.toList())
+            // 4) Stratégie de fetch
+            val result = if (favoriteGenres.isNotEmpty()) {
+                repository.discoverMovies(genreIds = favoriteGenres.toList())
+            } else {
+                // Premier lancement : starter pack acclamé par la critique
+                repository.discoverTopRated()
+            }
+
+            result
                 .onSuccess { movies ->
                     val ranked = movies
                         .filter { it.id !in seenIds }
@@ -87,8 +102,24 @@ class RecommendationViewModel(app: Application) : AndroidViewModel(app) {
                         .map { it to computeScore(it, favoriteGenres.toList()) }
                         .sortedByDescending { (_, score) -> score }
                         .take(20)
-                        .map { (movie, _) -> MovieUi(movie, director = null) }
-                    _recommendations.value = ranked
+                        .map { (movie, _) -> movie }
+
+                    // Affichage rapide sans réalisateur, puis enrichissement parallèle
+                    _recommendations.value = ranked.map { MovieUi(it, director = null) }
+
+                    val enriched = coroutineScope {
+                        ranked.map { movie ->
+                            async {
+                                val director = repository.getMovieCredits(movie.id)
+                                    .getOrNull()
+                                    ?.crew
+                                    ?.firstOrNull { it.job == "Director" }
+                                    ?.name
+                                MovieUi(movie, director)
+                            }
+                        }.awaitAll()
+                    }
+                    _recommendations.value = enriched
                 }
                 .onFailure { _error.value = "Erreur : ${it.message}" }
 

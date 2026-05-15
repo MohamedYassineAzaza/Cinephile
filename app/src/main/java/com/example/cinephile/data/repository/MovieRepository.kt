@@ -28,4 +28,16 @@ class MovieRepository {
         val genres = genreIds.takeIf { it.isNotEmpty() }?.joinToString(",")
         api.discoverMovies(withGenres = genres, year = year).results
     }
+
+    /**
+     * "Starter pack" pour la recommandation au premier lancement :
+     * films acclamés par la critique (note élevée + nombre minimum de votes
+     * pour éviter les films obscurs avec 1 vote à 10/10).
+     */
+    suspend fun discoverTopRated(): Result<List<Movie>> = runCatching {
+        api.discoverMovies(
+            sortBy = "vote_average.desc",
+            voteCountGte = 2000
+        ).results
+    }
 }
